@@ -115,10 +115,15 @@ function watch(){
   if(v.currentTime>=PAUSE_AT){v.pause();phase='wait';$('inv').classList.add('show');setTimeout(()=>$('tap').classList.add('show'),900);return}
   requestAnimationFrame(watch);
 }
-function begin(){$('start').style.display='none';v.play().then(()=>requestAnimationFrame(watch)).catch(()=>{$('start').style.display='block'})}
+let started=false;
+function begin(){if(started)return;started=true;$('start').style.display='none';
+  const p=v.play();if(p&&p.then)p.then(()=>requestAnimationFrame(watch)).catch(()=>{started=false;$('start').style.display='block'})}
+/* iOS often stops after the metadata and never fires loadeddata: start from the metadata, and show the button if nothing moves */
+v.addEventListener('loadedmetadata',begin,{once:true});
 v.addEventListener('loadeddata',begin,{once:true});
-if(v.readyState>=2)begin();
-$('start').addEventListener('click',e=>{e.stopPropagation();v.currentTime=0;begin()});
+if(v.readyState>=1)begin();
+setTimeout(()=>{if(phase==='intro'&&v.currentTime<.1){started=false;$('start').style.display='block'}},2500);
+$('start').addEventListener('click',e=>{e.stopPropagation();started=false;begin();requestAnimationFrame(watch)});
 /* 2: tap on the branch -> zoom + rest of the video */
 function resume(){phase='play';$('inv').classList.remove('show');$('tap').classList.remove('show');v.play().catch(()=>{})}
 /* 3: end of video -> tap -> location + calendar */
