@@ -20,6 +20,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #app.fin .band{opacity:0}
 #stage{--w:min(100vw,56.25dvh,480px);position:absolute;top:max(0px,calc((100dvh - var(--w)*16/9)/2));left:50%;width:var(--w);aspect-ratio:9/16;transform:translateX(-50%);transform-origin:top center;transition:transform .7s,top .7s;cursor:pointer}
 #app.fin #stage{top:max(0px,calc((100dvh - var(--w)*16/9)/4));transform:translateX(-50%) scale(.66)}
+#vc{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+#stage.cv video{opacity:0}
 #stage video{display:block;width:100%;height:100%;object-fit:cover;background:var(--oud)}
 #inv{position:absolute;left:0;right:0;top:35.5%;text-align:center;opacity:0;transform:translateY(8px);transition:.9s}
 #inv small{display:block;font-size:14px;opacity:.8}
@@ -66,6 +68,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <canvas class="band" id="bt"></canvas><canvas class="band" id="bb"></canvas>
   <div id="stage">
     <video id="v" src="invite.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
+    <canvas id="vc"></canvas>
     <div id="inv"><small>دعوة خاصة</small><b id="nm1">ضيفنا الكريم</b></div>
     <div class="cue" id="tap"><span class="ring"></span><span class="ring r2"></span><em>اضغط هنا</em></div>
     <div class="cue" id="tap2"><span class="ring"></span><span class="ring r2"></span><em>اضغط هنا</em></div>
@@ -131,9 +134,13 @@ $('rep').addEventListener('click',()=>{$('end').classList.remove('show');app.cla
 const bt=$('bt'),bb=$('bb');
 function paintBands(){
   requestAnimationFrame(paintBands);
-  if(app.classList.contains('fin'))return;
   const vw=v.videoWidth,vh=v.videoHeight;if(!vw||v.readyState<2)return;
   const dpr=Math.min(window.devicePixelRatio||1,2),S=24,E=3;
+  /* show the video through a canvas too, so the picture and the bands go through exactly the same colour pipeline */
+  {const vc=$('vc'),sr=vc.getBoundingClientRect(),cw=Math.min(Math.round(sr.width*dpr),vw),ch=Math.round(cw*vh/vw);
+   if(cw>0){if(vc.width!==cw||vc.height!==ch){vc.width=cw;vc.height=ch}
+   vc.getContext('2d').drawImage(v,0,0,cw,ch);$('stage').classList.add('cv')}}
+  if(app.classList.contains('fin'))return;
   for(const [c,top] of [[bt,true],[bb,false]]){
     const r=c.getBoundingClientRect(),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
     if(!w||h<2)continue;
