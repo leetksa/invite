@@ -14,7 +14,7 @@ html,body{height:100%;background:#2b1013;font-family:D,system-ui,sans-serif;colo
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 #app{position:relative;height:100dvh;max-width:480px;margin:0 auto;background:var(--oud);overflow:hidden}
 #app{--w:min(100vw,56.25dvh,480px);--T:max(0px,calc((100dvh - var(--w)*16/9)/2))}
-.band{position:absolute;left:0;right:0;height:calc(var(--T) + 3px);background-size:100% auto;background-repeat:no-repeat;transition:opacity .5s}
+.band{position:absolute;left:0;width:100%;display:block;height:calc(var(--T) + 3px);background-size:100% auto;background-repeat:no-repeat;transition:opacity .5s}
 #bt{top:0;background-image:url(bg_top.jpg);background-position:bottom}
 #bb{bottom:0;margin-bottom:0;background-image:url(bg_bot.jpg);background-position:top}
 #app.fin .band{opacity:0}
@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </head>
 <body>
 <div id="app">
-  <div class="band" id="bt"></div><div class="band" id="bb"></div>
+  <canvas class="band" id="bt"></canvas><canvas class="band" id="bb"></canvas>
   <div id="stage">
     <video id="v" src="invite.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
     <div id="inv"><small>دعوة خاصة</small><b id="nm1">ضيفنا الكريم</b></div>
@@ -126,6 +126,35 @@ v.addEventListener('ended',()=>{phase='end';$('tap2').classList.add('show')});
 function openEnd(){$('tap2').classList.remove('show');app.classList.add('fin');$('end').classList.add('show')}
 stage.addEventListener('click',()=>{if(phase==='wait')resume();else if(phase==='end')openEnd()});
 $('rep').addEventListener('click',()=>{$('end').classList.remove('show');app.classList.remove('fin');$('tap2').classList.remove('show');phase='intro';v.currentTime=0;v.play().then(()=>requestAnimationFrame(watch))});
+
+/* background bands: continue the video's own edge texture above and below it, live */
+const bt=$('bt'),bb=$('bb');
+function paintBands(){
+  requestAnimationFrame(paintBands);
+  if(app.classList.contains('fin'))return;
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw||v.readyState<2)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),S=24,E=3;
+  for(const [c,top] of [[bt,true],[bb,false]]){
+    const r=c.getBoundingClientRect(),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(!w||h<2)continue;
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    const g=c.getContext('2d'),sh=S*w/vw,n=Math.ceil(h/sh)+1;
+    for(let i=0;i<n;i++){
+      g.save();
+      if(top){
+        if(i%2===0){g.translate(0,h-i*sh);g.scale(1,-1);g.drawImage(v,0,E,vw,S,0,0,w,sh)}
+        else{g.translate(0,h-(i+1)*sh);g.drawImage(v,0,E,vw,S,0,0,w,sh)}
+      }else{
+        if(i%2===0){g.translate(0,(i+1)*sh);g.scale(1,-1);g.drawImage(v,0,vh-S-E,vw,S,0,0,w,sh)}
+        else{g.translate(0,i*sh);g.drawImage(v,0,vh-S-E,vw,S,0,0,w,sh)}
+      }
+      g.restore();
+    }
+    /* the ornament has a pearl strand running off the centre of the frame: cover it with the texture next to it */
+    const pw=Math.round(w*.07);g.drawImage(c,Math.round(w*.36),0,pw,h,Math.round(w*.465),0,pw,h);
+  }
+}
+paintBands();
 /* sheets */
 const modal=$('modal'),mc=$('mc'),close=()=>modal.classList.remove('show');
 modal.addEventListener('click',e=>{if(e.target===modal)close()});
