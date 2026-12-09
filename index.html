@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دعوة افتتاح ليت جدة</title>
+<meta name="claude:search" content="دعوة تفاعلية شخصية لافتتاح فرع ليت في جدة. يبدأ فيديو الدعوة ويتوقف على الفرع ليظهر اسم المدعو، ثم يضغط ليبدأ التقريب وبقية الفيديو بدون صوت، وفي النهاية يضغط ليظهر الموقع وإضافة الموعد للتقويم. بخلفية عودية وخط DIN عربي.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:D;src:url(reg.ttf);font-weight:400}
+@font-face{font-family:D;src:url(demi.ttf);font-weight:700}
+:root{--oud:#762F35;--beige:#F1E4D5}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#2b1013;font-family:D,system-ui,sans-serif;color:var(--beige);overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{position:relative;height:100dvh;max-width:480px;margin:0 auto;background:var(--oud);overflow:hidden}
+#stage{--w:min(100vw,56.25dvh,480px);position:absolute;top:max(0px,calc((100dvh - var(--w)*16/9)/2));left:50%;width:var(--w);aspect-ratio:9/16;transform:translateX(-50%);transform-origin:top center;transition:transform .7s,top .7s;cursor:pointer}
+#app.fin #stage{top:max(0px,calc((100dvh - var(--w)*16/9)/4));transform:translateX(-50%) scale(.66)}
+#stage video{display:block;width:100%;height:100%;object-fit:cover;background:var(--oud)}
+#inv{position:absolute;left:0;right:0;top:35.5%;text-align:center;opacity:0;transform:translateY(8px);transition:.9s}
+#inv small{display:block;font-size:14px;opacity:.8}
+#inv b{display:block;font-weight:700;font-size:34px;line-height:1.3;margin-top:4px}
+.cue{position:absolute;left:50%;width:0;height:0;opacity:0;visibility:hidden;transition:opacity .8s;z-index:2}
+.cue.show,#inv.show{opacity:1;transform:none;visibility:visible}
+.cue .ring{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:2px solid var(--beige);animation:rg 1.8s infinite}
+.cue .r2{animation-delay:.9s}
+.cue:before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--beige);box-shadow:0 0 14px rgba(241,228,213,.7)}
+.cue em{position:absolute;left:-60px;width:120px;top:44px;text-align:center;font-style:normal;font-weight:700;font-size:17px;background:var(--beige);color:var(--oud);border-radius:20px;padding:6px 0;animation:bob 1.8s infinite}
+#tap{top:57.5%}
+#tap2{top:68.5%}
+#tap2 em{top:calc(var(--w)*16/9*.15 - 14px)}
+@keyframes rg{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes bob{50%{transform:translateY(4px)}}
+#start{position:absolute;left:50%;top:60%;transform:translateX(-50%);padding:14px 30px;border-radius:40px;background:var(--beige);color:var(--oud);font-weight:700;font-size:17px;display:none;z-index:3}
+.top{position:absolute;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top)) 16px 0;z-index:3;pointer-events:none}
+.bar{height:3px;background:rgba(241,228,213,.25);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--beige)}
+#end{position:absolute;inset:0;display:flex;align-items:flex-end;background:linear-gradient(transparent 30%,rgba(60,15,20,.55));opacity:0;visibility:hidden;transition:.6s;z-index:5}
+#end.show{opacity:1;visibility:visible}
+.sheet{width:100%;background:var(--beige);color:var(--oud);border-radius:26px 26px 0 0;padding:22px 20px max(22px,env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .6s .1s}
+#end.show .sheet,#modal.show .sheet{transform:none}
+.sheet h2{font-size:22px;font-weight:700;line-height:1.35;text-align:center}
+.sheet p{text-align:center;font-size:14px;opacity:.75;margin:4px 0 16px}
+.row{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;padding:15px 8px;border-radius:14px;font-weight:700;font-size:16px;background:var(--oud);color:var(--beige);display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.soft{background:#e6d3bd;color:var(--oud)}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.replay{display:block;margin:14px auto 0;background:none;color:var(--oud);opacity:.7;font-size:13px}
+#modal{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;background:rgba(30,8,10,.55);opacity:0;visibility:hidden;transition:.35s}
+#modal.show{opacity:1;visibility:visible}
+.cal{display:flex;gap:14px;align-items:center;background:#fff8ef;border-radius:16px;padding:12px;margin:6px 0 4px}
+.cal .pg{width:78px;flex:none;border-radius:12px;overflow:hidden;background:#fff;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.cal .pg div:first-child{background:var(--oud);color:var(--beige);font-size:13px;padding:5px}
+.cal .pg div:last-child{font-size:40px;font-weight:700;line-height:1.25}
+.cal .inf{font-size:15px;line-height:1.6}
+.cal .inf b{font-size:17px}
+.x{display:block;margin:12px auto 0;background:none;color:var(--oud);opacity:.6;font-size:14px}
+.pv{position:absolute;top:22px;right:8px;z-index:20;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:10px;font-size:12px;display:flex;gap:6px;align-items:center}
+.pv input{width:110px;border-radius:6px;border:0;padding:4px 6px;font:inherit;font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <video id="v" src="invite.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
+    <div id="inv"><small>دعوة خاصة</small><b id="nm1">ضيفنا الكريم</b></div>
+    <div class="cue" id="tap"><span class="ring"></span><span class="ring r2"></span><em>اضغط هنا</em></div>
+    <div class="cue" id="tap2"><span class="ring"></span><span class="ring r2"></span><em>اضغط هنا</em></div>
+    <button id="start">اضغط لبدء الدعوة</button>
+  </div>
+  <div class="top"><div class="bar"><i id="pr"></i></div></div>
+  <div id="end">
+    <div class="sheet">
+      <h2 id="nm2">نتشرف بحضورك</h2>
+      <p>الأربعاء ١٦ ديسمبر · ٨:٠٠ م – ١٢:٠٠ ص · ليت النهضة</p>
+      <div class="row">
+        <button class="btn" id="bcal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13.5v4M10 15.5h4"/></svg>إضافة للتقويم</button>
+        <button class="btn" id="bloc"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>الموقع</button>
+      </div>
+      <button class="replay" id="rep">إعادة مشاهدة الدعوة</button>
+    </div>
+  </div>
+  <div id="modal"><div class="sheet" id="mc"></div></div>
+</div>
+<script>
+const CFG={
+  title:'افتتاح ليت جدة',
+  place:'ليت النهضة، جدة',
+  mapUrl:'https://maps.app.goo.gl/1wuTgz2czTWb4UuN6?g_st=iwb',
+  start:'20261216T170000Z', end:'20261216T210000Z' // ٨:٠٠م – ١٢:٠٠ص بتوقيت السعودية
+};
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+let name=(qs.get('n')||qs.get('name')||decodeURIComponent((location.hash||'').replace(/^#/,''))||'').trim();
+const v=$('v'),app=$('app'),stage=$('stage'),PAUSE_AT=2.75;
+let phase='intro';
+function setName(n){name=n.trim();$('nm1').textContent=name||'ضيفنا الكريم';$('nm2').textContent=name?`نتشرف بحضورك يا ${name}`:'نتشرف بحضورك'}
+setName(name);
+if(!name){const d=document.createElement('div');d.className='pv';d.innerHTML='معاينة · الاسم: <input placeholder="اكتب اسماً" maxlength="30">';app.appendChild(d);d.querySelector('input').addEventListener('input',e=>setName(e.target.value))}
+/* 1: video plays, pauses on the title + branch, name appears */
+function watch(){
+  if(phase!=='intro')return;
+  if(v.currentTime>=PAUSE_AT){v.pause();phase='wait';$('inv').classList.add('show');setTimeout(()=>$('tap').classList.add('show'),900);return}
+  requestAnimationFrame(watch);
+}
+function begin(){$('start').style.display='none';v.play().then(()=>requestAnimationFrame(watch)).catch(()=>{$('start').style.display='block'})}
+v.addEventListener('loadeddata',begin,{once:true});
+if(v.readyState>=2)begin();
+$('start').addEventListener('click',e=>{e.stopPropagation();v.currentTime=0;begin()});
+/* 2: tap on the branch -> zoom + rest of the video */
+function resume(){phase='play';$('inv').classList.remove('show');$('tap').classList.remove('show');v.play().catch(()=>{})}
+/* 3: end of video -> tap -> location + calendar */
+v.addEventListener('timeupdate',()=>{$('pr').style.width=(v.currentTime/(v.duration||15)*100)+'%'});
+v.addEventListener('ended',()=>{phase='end';$('tap2').classList.add('show')});
+function openEnd(){$('tap2').classList.remove('show');app.classList.add('fin');$('end').classList.add('show')}
+stage.addEventListener('click',()=>{if(phase==='wait')resume();else if(phase==='end')openEnd()});
+$('rep').addEventListener('click',()=>{$('end').classList.remove('show');app.classList.remove('fin');$('tap2').classList.remove('show');phase='intro';v.currentTime=0;v.play().then(()=>requestAnimationFrame(watch))});
+/* sheets */
+const modal=$('modal'),mc=$('mc'),close=()=>modal.classList.remove('show');
+modal.addEventListener('click',e=>{if(e.target===modal)close()});
+function openCal(){
+  const T=encodeURIComponent(CFG.title+(name?' - '+name:'')),L=encodeURIComponent(CFG.place),D=encodeURIComponent('دعوة خاصة لحضور افتتاح ليت جدة. نتشرف بحضورك.');
+  const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${T}&dates=${CFG.start}/${CFG.end}&details=${D}&location=${L}`;
+  const o=`https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${T}&startdt=2026-12-16T17:00:00Z&enddt=2026-12-16T21:00:00Z&location=${L}&body=${D}`;
+  mc.innerHTML=`<h2>أضف الموعد لتقويمك</h2><p>نذكّرك قبل الافتتاح بيوم وبثلاث ساعات</p>
+  <div class="cal"><div class="pg"><div>ديسمبر</div><div>١٦</div></div><div class="inf"><b>${CFG.title}</b><br>الأربعاء · ٨:٠٠ م – ١٢:٠٠ ص<br>${CFG.place}</div></div>
+  <div class="row"><button class="btn" id="ics">تقويم الآيفون / ملف</button></div>
+  <div class="row"><a class="btn soft" href="${g}" target="_blank" rel="noopener">قوقل</a><a class="btn soft" href="${o}" target="_blank" rel="noopener">أوتلوك</a></div>
+  <button class="x" id="cx">إغلاق</button>`;
+  modal.classList.add('show');$('cx').onclick=close;$('ics').onclick=saveIcs;
+}
+function icsText(){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//leet//invite//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+ 'UID:leet-jeddah-opening-20261216@leet','DTSTAMP:20261201T000000Z','DTSTART:'+CFG.start,'DTEND:'+CFG.end,
+ 'SUMMARY:'+CFG.title,'LOCATION:'+CFG.place+'\\n'+CFG.mapUrl,'DESCRIPTION:دعوة خاصة لحضور افتتاح ليت جدة. نتشرف بحضورك.\\n'+CFG.mapUrl,'URL:'+CFG.mapUrl,
+ 'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:غداً افتتاح ليت جدة','END:VALARM',
+ 'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:افتتاح ليت جدة بعد ٣ ساعات','END:VALARM',
+ 'END:VEVENT','END:VCALENDAR'].join('\r\n')}
+async function saveIcs(){
+  const data=icsText(),filename='leet-jeddah-invite.ics';
+  try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename,data});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();
+}
+function openLoc(){
+  mc.innerHTML=`<h2>${CFG.place}</h2><p>افتح الموقع في تطبيق الخرائط</p>
+  <div class="row"><a class="btn" href="${CFG.mapUrl}" target="_blank" rel="noopener">فتح في الخرائط</a></div>
+  <button class="x" id="cx">إغلاق</button>`;
+  modal.classList.add('show');$('cx').onclick=close;
+}
+$('bcal').addEventListener('click',openCal);
+$('bloc').addEventListener('click',openLoc);
+</script>
+</body>
+</html>
