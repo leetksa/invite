@@ -68,7 +68,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <canvas class="band" id="bt"></canvas><canvas class="band" id="bb"></canvas>
   <div id="stage">
     <video id="v" src="invite.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
-    <canvas id="vc"></canvas>
     <div id="inv"><small>دعوة خاصة</small><b id="nm1">ضيفنا الكريم</b></div>
     <div class="cue" id="tap"><span class="ring"></span><span class="ring r2"></span><em>اضغط هنا</em></div>
     <div class="cue" id="tap2"><span class="ring"></span><span class="ring r2"></span><em>اضغط هنا</em></div>
@@ -138,16 +137,13 @@ function paintBands(){
   try{
   const vw=v.videoWidth,vh=v.videoHeight;if(!vw||v.readyState<2)return;
   const fin=app.classList.contains('fin');
-  const t=v.currentTime,sr=$('vc').getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  const t=v.currentTime,sr=$('stage').getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
   if(t===lastT&&Math.round(sr.width)===lastW)return;   /* only when a new frame is there */
   lastT=t;lastW=Math.round(sr.width);
   /* one cheap grab of the video frame, everything else is drawn from this small copy */
   const ow=Math.min(vw,540),oh=Math.round(ow*vh/vw);
   if(oc.width!==ow||oc.height!==oh){oc.width=ow;oc.height=oh}
   og.drawImage(v,0,0,ow,oh);
-  const vc=$('vc'),cw=Math.min(Math.round(sr.width*dpr),ow*2),ch=Math.round(cw*vh/vw);
-  if(cw>0){if(vc.width!==cw||vc.height!==ch){vc.width=cw;vc.height=ch}
-    vc.getContext('2d').drawImage(oc,0,0,cw,ch);$('stage').classList.add('cv')}
   if(fin)return;
   const S=12,E=2;   /* S rows of the (scaled) frame edge are mirror-tiled outward */
   for(const [c,top] of [[bt,true],[bb,false]]){
