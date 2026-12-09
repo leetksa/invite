@@ -91,12 +91,22 @@ const CFG={
 };
 const $=id=>document.getElementById(id);
 const qs=new URLSearchParams(location.search);
-let name=(qs.get('n')||qs.get('name')||decodeURIComponent((location.hash||'').replace(/^#/,''))||'').trim();
+let name='';
+const PREVIEW=false; // معاينة: خانة تجربة الاسم. تكون false في نسخة الموقع الحقيقية
+const PUB={"kty": "EC", "crv": "P-256", "x": "_8VrkLyvpAVPasVkOV6hdguUw7kjuzAM0JnxZANMrfk", "y": "r6j7X-9w4iyB63kh1XML0i3aptVuOtkAVUD16B0b7hQ"};
+const u8=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');t+='='.repeat((4-t.length%4)%4);return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+async function verifiedName(){
+  try{const n=qs.get('n'),sg=qs.get('s');if(!n||!sg||!crypto.subtle)return '';
+  const key=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,u8(sg),u8(n));
+  return ok?new TextDecoder().decode(u8(n)).trim():''}catch(e){return ''}
+}
 const v=$('v'),app=$('app'),stage=$('stage'),PAUSE_AT=2.75;
 let phase='intro';
 function setName(n){name=n.trim();$('nm1').textContent=name||'ضيفنا الكريم';$('nm2').textContent=name?`نتشرف بحضورك يا ${name}`:'نتشرف بحضورك'}
 setName(name);
-if(!name){const d=document.createElement('div');d.className='pv';d.innerHTML='معاينة · الاسم: <input placeholder="اكتب اسماً" maxlength="30">';app.appendChild(d);d.querySelector('input').addEventListener('input',e=>setName(e.target.value))}
+verifiedName().then(n=>{if(n)setName(n)});
+if(PREVIEW&&!qs.get('n')){const d=document.createElement('div');d.className='pv';d.innerHTML='معاينة · الاسم: <input placeholder="اكتب اسماً" maxlength="30">';app.appendChild(d);d.querySelector('input').addEventListener('input',e=>setName(e.target.value))}
 /* 1: video plays, pauses on the title + branch, name appears */
 function watch(){
   if(phase!=='intro')return;
